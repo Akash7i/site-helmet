@@ -1,0 +1,1614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>7iHELMET — Armor The Future</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@300;400;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #FF0020;
+    --orange: #FF6B00;
+    --gold: #FFD700;
+    --dark: #050508;
+    --mid: #0a0a12;
+    --light: #e8e8f0;
+    --neon: #00F5FF;
+    --neon2: #FF00AA;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--dark);
+    color: var(--light);
+    font-family: 'Rajdhani', sans-serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* CUSTOM CURSOR */
+  #cursor {
+    position: fixed;
+    width: 12px; height: 12px;
+    background: var(--red);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: width 0.2s, height 0.2s, background 0.2s;
+    mix-blend-mode: difference;
+  }
+  #cursor-ring {
+    position: fixed;
+    width: 40px; height: 40px;
+    border: 1px solid var(--neon);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: all 0.15s ease-out;
+  }
+
+  /* CANVAS HERO */
+  #hero-canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+  }
+
+  /* NOISE OVERLAY */
+  #noise {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    opacity: 0.4;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* SCANLINES */
+  #scanlines {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.03) 2px, rgba(0,0,0,0.03) 4px);
+    pointer-events: none;
+    z-index: 2;
+    animation: scanMove 8s linear infinite;
+  }
+  @keyframes scanMove { from { background-position: 0 0; } to { background-position: 0 100px; } }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 60px;
+    background: linear-gradient(180deg, rgba(5,5,8,0.9) 0%, transparent 100%);
+    backdrop-filter: blur(2px);
+  }
+
+  .logo {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 2.4rem;
+    letter-spacing: 6px;
+    color: var(--light);
+    text-decoration: none;
+    position: relative;
+  }
+  .logo span { color: var(--red); }
+  .logo::after {
+    content: '7iHELMET';
+    position: absolute;
+    left: 2px; top: 2px;
+    color: var(--neon);
+    opacity: 0;
+    animation: glitchLogo 4s infinite;
+  }
+  @keyframes glitchLogo {
+    0%,94%,100% { opacity: 0; clip-path: none; }
+    95% { opacity: 0.6; clip-path: inset(30% 0 50% 0); transform: translateX(-4px); }
+    97% { opacity: 0.4; clip-path: inset(60% 0 10% 0); transform: translateX(4px); }
+    99% { opacity: 0; }
+  }
+
+  .nav-links { display: flex; gap: 40px; list-style: none; }
+  .nav-links a {
+    color: var(--light);
+    text-decoration: none;
+    font-size: 0.85rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    font-weight: 600;
+    position: relative;
+    transition: color 0.3s;
+  }
+  .nav-links a::after {
+    content: '';
+    position: absolute;
+    bottom: -4px; left: 0; right: 100%;
+    height: 1px;
+    background: var(--red);
+    transition: right 0.3s;
+  }
+  .nav-links a:hover { color: var(--red); }
+  .nav-links a:hover::after { right: 0; }
+
+  .nav-cta {
+    background: var(--red);
+    color: white !important;
+    padding: 10px 28px;
+    font-size: 0.8rem !important;
+    letter-spacing: 3px;
+    clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+    transition: background 0.3s !important;
+  }
+  .nav-cta:hover { background: var(--orange) !important; }
+  .nav-cta::after { display: none !important; }
+
+  /* HERO SECTION */
+  #hero {
+    position: relative;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+    overflow: hidden;
+  }
+
+  .hero-eyebrow {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 8px;
+    color: var(--neon);
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    opacity: 0;
+    animation: fadeUp 1s 0.5s forwards;
+  }
+
+  .hero-title {
+    font-family: 'Bebas Neue', cursive;
+    font-size: clamp(5rem, 14vw, 14rem);
+    line-height: 0.85;
+    text-align: center;
+    letter-spacing: -2px;
+    position: relative;
+    opacity: 0;
+    animation: fadeUp 1s 0.8s forwards;
+  }
+
+  .hero-title .line1 { color: var(--light); display: block; }
+  .hero-title .line2 {
+    color: transparent;
+    -webkit-text-stroke: 1px var(--red);
+    display: block;
+    position: relative;
+  }
+  .hero-title .line2::before {
+    content: attr(data-text);
+    position: absolute;
+    color: var(--red);
+    clip-path: inset(0 100% 0 0);
+    animation: revealText 3s 2s forwards;
+  }
+  @keyframes revealText { to { clip-path: inset(0 0% 0 0); } }
+
+  .hero-sub {
+    font-size: 1.1rem;
+    letter-spacing: 4px;
+    color: rgba(232,232,240,0.5);
+    margin-top: 30px;
+    text-transform: uppercase;
+    opacity: 0;
+    animation: fadeUp 1s 1.2s forwards;
+  }
+
+  .hero-cta {
+    margin-top: 50px;
+    display: flex;
+    gap: 20px;
+    opacity: 0;
+    animation: fadeUp 1s 1.5s forwards;
+  }
+
+  .btn-primary {
+    background: var(--red);
+    color: white;
+    padding: 16px 48px;
+    font-family: 'Bebas Neue', cursive;
+    font-size: 1.2rem;
+    letter-spacing: 4px;
+    border: none;
+    cursor: none;
+    clip-path: polygon(12px 0%, 100% 0%, calc(100% - 12px) 100%, 0% 100%);
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s;
+    text-decoration: none;
+  }
+  .btn-primary::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    transition: left 0.5s;
+  }
+  .btn-primary:hover::before { left: 100%; }
+  .btn-primary:hover { transform: scale(1.03); }
+
+  .btn-secondary {
+    border: 1px solid rgba(232,232,240,0.3);
+    color: var(--light);
+    padding: 16px 48px;
+    font-family: 'Bebas Neue', cursive;
+    font-size: 1.2rem;
+    letter-spacing: 4px;
+    background: transparent;
+    cursor: none;
+    clip-path: polygon(12px 0%, 100% 0%, calc(100% - 12px) 100%, 0% 100%);
+    text-decoration: none;
+    transition: border-color 0.3s, color 0.3s;
+  }
+  .btn-secondary:hover { border-color: var(--neon); color: var(--neon); }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* SCROLL INDICATOR */
+  .scroll-indicator {
+    position: absolute;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    opacity: 0;
+    animation: fadeUp 1s 2s forwards;
+  }
+  .scroll-indicator span {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 4px;
+    color: rgba(232,232,240,0.4);
+  }
+  .scroll-line {
+    width: 1px; height: 60px;
+    background: linear-gradient(180deg, var(--red), transparent);
+    animation: scrollPulse 2s infinite;
+  }
+  @keyframes scrollPulse {
+    0%,100% { transform: scaleY(1); opacity: 1; }
+    50% { transform: scaleY(0.5); opacity: 0.4; }
+  }
+
+  /* STATS BAR */
+  #stats-bar {
+    position: relative;
+    z-index: 10;
+    background: rgba(255,0,32,0.08);
+    border-top: 1px solid rgba(255,0,32,0.3);
+    border-bottom: 1px solid rgba(255,0,32,0.3);
+    display: flex;
+    justify-content: space-around;
+    padding: 25px 60px;
+    overflow: hidden;
+  }
+  #stats-bar::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 60%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,0,32,0.05), transparent);
+    animation: statSweep 3s infinite;
+  }
+  @keyframes statSweep { to { left: 150%; } }
+
+  .stat-item { text-align: center; }
+  .stat-num {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 3rem;
+    color: var(--red);
+    display: block;
+    line-height: 1;
+  }
+  .stat-label {
+    font-size: 0.7rem;
+    letter-spacing: 3px;
+    color: rgba(232,232,240,0.5);
+    text-transform: uppercase;
+  }
+
+  /* SECTIONS */
+  section {
+    position: relative;
+    z-index: 10;
+  }
+
+  /* PRODUCTS SECTION */
+  #products {
+    padding: 120px 60px;
+    background: linear-gradient(180deg, var(--dark) 0%, var(--mid) 50%, var(--dark) 100%);
+  }
+
+  .section-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 80px;
+  }
+
+  .section-eyebrow {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 6px;
+    color: var(--red);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .section-title {
+    font-family: 'Bebas Neue', cursive;
+    font-size: clamp(3rem, 6vw, 6rem);
+    line-height: 0.9;
+    color: var(--light);
+    letter-spacing: 2px;
+  }
+
+  .section-desc {
+    max-width: 400px;
+    color: rgba(232,232,240,0.5);
+    line-height: 1.7;
+    font-size: 0.95rem;
+  }
+
+  /* PRODUCT CARDS */
+  .products-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+  }
+
+  .product-card {
+    position: relative;
+    overflow: hidden;
+    background: var(--mid);
+    cursor: none;
+    group: true;
+  }
+
+  .product-canvas-wrapper {
+    width: 100%;
+    height: 400px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .product-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .product-info {
+    padding: 30px;
+    border-top: 1px solid rgba(255,255,255,0.05);
+    position: relative;
+  }
+
+  .product-tag {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 4px;
+    color: var(--red);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    display: block;
+  }
+
+  .product-name {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 2rem;
+    letter-spacing: 2px;
+    color: var(--light);
+    margin-bottom: 8px;
+  }
+
+  .product-price {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 1.6rem;
+    color: var(--red);
+  }
+
+  .product-buy {
+    position: absolute;
+    right: 30px;
+    bottom: 30px;
+    width: 50px; height: 50px;
+    background: var(--red);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    clip-path: polygon(25% 0%, 100% 0%, 75% 100%, 0% 100%);
+    transition: transform 0.3s, background 0.3s;
+    font-size: 1.2rem;
+    cursor: none;
+  }
+  .product-card:hover .product-buy { transform: scale(1.1); background: var(--orange); }
+
+  .product-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 1px solid transparent;
+    transition: border-color 0.4s;
+    pointer-events: none;
+    z-index: 5;
+  }
+  .product-card:hover::before { border-color: var(--red); }
+
+  /* FEATURES */
+  #features {
+    padding: 120px 60px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+  }
+
+  #features-canvas-wrap {
+    height: 600px;
+    position: relative;
+  }
+
+  #features-canvas {
+    width: 100%;
+    height: 100%;
+  }
+
+  .features-list {
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+  }
+
+  .feature-item {
+    display: flex;
+    gap: 24px;
+    align-items: flex-start;
+    padding: 30px;
+    border: 1px solid rgba(255,255,255,0.05);
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s;
+    cursor: none;
+  }
+  .feature-item:hover { border-color: rgba(255,0,32,0.3); }
+  .feature-item::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--red);
+    transform: scaleY(0);
+    transition: transform 0.4s;
+    transform-origin: bottom;
+  }
+  .feature-item:hover::before { transform: scaleY(1); }
+
+  .feature-icon {
+    font-size: 2rem;
+    min-width: 50px;
+    color: var(--red);
+  }
+
+  .feature-text h3 {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 1.4rem;
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+    color: var(--light);
+  }
+  .feature-text p {
+    color: rgba(232,232,240,0.5);
+    font-size: 0.9rem;
+    line-height: 1.7;
+  }
+
+  /* TESTIMONIALS */
+  #testimonials {
+    padding: 120px 60px;
+    background: var(--mid);
+    overflow: hidden;
+  }
+
+  .testimonials-track {
+    display: flex;
+    gap: 30px;
+    animation: scrollTrack 30s linear infinite;
+    width: max-content;
+  }
+  @keyframes scrollTrack { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+  .testimonial-card {
+    width: 400px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.06);
+    padding: 40px;
+    flex-shrink: 0;
+    position: relative;
+  }
+  .testimonial-card::before {
+    content: '"';
+    position: absolute;
+    top: 10px; left: 30px;
+    font-family: 'Bebas Neue', cursive;
+    font-size: 6rem;
+    color: var(--red);
+    opacity: 0.2;
+    line-height: 1;
+  }
+
+  .testimonial-text {
+    font-size: 0.95rem;
+    line-height: 1.8;
+    color: rgba(232,232,240,0.7);
+    margin-bottom: 24px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .testimonial-author {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .author-avatar {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--red), var(--orange));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Bebas Neue', cursive;
+    font-size: 1.2rem;
+  }
+
+  .author-name {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 1.1rem;
+    letter-spacing: 2px;
+    color: var(--light);
+    display: block;
+  }
+  .author-role {
+    font-size: 0.7rem;
+    letter-spacing: 2px;
+    color: var(--red);
+    text-transform: uppercase;
+  }
+
+  /* CTA SECTION */
+  #cta {
+    padding: 140px 60px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  #cta-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .cta-inner { position: relative; z-index: 5; }
+
+  .cta-title {
+    font-family: 'Bebas Neue', cursive;
+    font-size: clamp(4rem, 10vw, 10rem);
+    line-height: 0.9;
+    color: var(--light);
+    letter-spacing: 2px;
+    margin-bottom: 30px;
+  }
+  .cta-title span { color: var(--red); }
+
+  .cta-sub {
+    font-size: 1rem;
+    letter-spacing: 4px;
+    color: rgba(232,232,240,0.5);
+    text-transform: uppercase;
+    margin-bottom: 50px;
+  }
+
+  /* FOOTER */
+  footer {
+    position: relative;
+    z-index: 10;
+    background: #030305;
+    border-top: 1px solid rgba(255,0,32,0.2);
+    padding: 60px;
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 60px;
+  }
+
+  .footer-brand .logo { font-size: 2rem; display: block; margin-bottom: 16px; }
+  .footer-brand p {
+    color: rgba(232,232,240,0.4);
+    font-size: 0.85rem;
+    line-height: 1.7;
+    max-width: 280px;
+  }
+
+  .footer-col h4 {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 1.1rem;
+    letter-spacing: 3px;
+    color: var(--light);
+    margin-bottom: 20px;
+  }
+
+  .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .footer-col ul a {
+    color: rgba(232,232,240,0.4);
+    text-decoration: none;
+    font-size: 0.85rem;
+    letter-spacing: 1px;
+    transition: color 0.3s;
+  }
+  .footer-col ul a:hover { color: var(--red); }
+
+  .footer-bottom {
+    position: relative;
+    z-index: 10;
+    background: #030305;
+    border-top: 1px solid rgba(255,255,255,0.04);
+    padding: 20px 60px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .footer-bottom p {
+    font-size: 0.7rem;
+    letter-spacing: 2px;
+    color: rgba(232,232,240,0.25);
+    text-transform: uppercase;
+  }
+
+  /* GLITCH EFFECT */
+  .glitch-text {
+    position: relative;
+    display: inline-block;
+  }
+  .glitch-text::before, .glitch-text::after {
+    content: attr(data-text);
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+  }
+  .glitch-text::before {
+    color: var(--neon);
+    animation: glitchTop 4s infinite;
+    clip-path: inset(0 0 60% 0);
+  }
+  .glitch-text::after {
+    color: var(--neon2);
+    animation: glitchBot 4s infinite;
+    clip-path: inset(60% 0 0 0);
+  }
+  @keyframes glitchTop {
+    0%,90%,100% { transform: none; opacity: 0; }
+    92% { transform: translateX(-3px); opacity: 0.8; }
+    94% { transform: translateX(3px); opacity: 0.6; }
+    96% { opacity: 0; }
+  }
+  @keyframes glitchBot {
+    0%,90%,100% { transform: none; opacity: 0; }
+    91% { transform: translateX(4px); opacity: 0.8; }
+    93% { transform: translateX(-2px); opacity: 0.5; }
+    95% { opacity: 0; }
+  }
+
+  /* LOADING SCREEN */
+  #loader {
+    position: fixed;
+    inset: 0;
+    background: var(--dark);
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 30px;
+    transition: opacity 0.8s, visibility 0.8s;
+  }
+  #loader.hidden { opacity: 0; visibility: hidden; }
+
+  .loader-logo {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 4rem;
+    letter-spacing: 10px;
+    color: var(--light);
+  }
+  .loader-logo span { color: var(--red); }
+
+  .loader-bar-wrap {
+    width: 300px;
+    height: 2px;
+    background: rgba(255,255,255,0.1);
+    position: relative;
+    overflow: hidden;
+  }
+  .loader-bar {
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    background: linear-gradient(90deg, var(--red), var(--orange));
+    width: 0%;
+    animation: loadBar 2.5s ease-out forwards;
+  }
+  @keyframes loadBar { to { width: 100%; } }
+
+  .loader-text {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 4px;
+    color: rgba(232,232,240,0.4);
+    animation: loaderBlink 0.5s infinite alternate;
+  }
+  @keyframes loaderBlink { to { opacity: 0.2; } }
+
+  /* RESPONSIVE */
+  @media (max-width: 1024px) {
+    .products-grid { grid-template-columns: 1fr; }
+    #features { grid-template-columns: 1fr; }
+    footer { grid-template-columns: 1fr 1fr; }
+    nav { padding: 20px 30px; }
+    .nav-links { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-logo"><span>7i</span>HELMET</div>
+  <div class="loader-bar-wrap"><div class="loader-bar"></div></div>
+  <div class="loader-text">INITIALIZING SYSTEMS...</div>
+</div>
+
+<!-- CURSOR -->
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- BACKGROUND CANVAS -->
+<canvas id="hero-canvas"></canvas>
+<div id="noise"></div>
+<div id="scanlines"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="logo"><span>7i</span>HELMET</a>
+  <ul class="nav-links">
+    <li><a href="#products">Collection</a></li>
+    <li><a href="#features">Technology</a></li>
+    <li><a href="#testimonials">Reviews</a></li>
+    <li><a href="#cta" class="nav-cta">Shop Now</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-eyebrow">// NEXT GENERATION PROTECTION SYSTEM</div>
+  <h1 class="hero-title">
+    <span class="line1 glitch-text" data-text="ARMOR THE">ARMOR THE</span>
+    <span class="line2 glitch-text" data-text="FUTURE" data-text="FUTURE">FUTURE</span>
+  </h1>
+  <p class="hero-sub">Carbon Fiber · Smart Impact · Zero Compromise</p>
+  <div class="hero-cta">
+    <a href="#products" class="btn-primary">Explore Collection</a>
+    <a href="#features" class="btn-secondary">Our Tech</a>
+  </div>
+  <div class="scroll-indicator">
+    <span>SCROLL</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- STATS BAR -->
+<div id="stats-bar">
+  <div class="stat-item">
+    <span class="stat-num" data-count="50000">0</span>
+    <span class="stat-label">Units Sold</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-num" data-count="99">0</span>
+    <span class="stat-label">% Impact Absorption</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-num" data-count="200">0</span>
+    <span class="stat-label">Countries</span>
+  </div>
+  <div class="stat-item">
+    <span class="stat-num" data-count="7">0</span>
+    <span class="stat-label">Global Awards</span>
+  </div>
+</div>
+
+<!-- PRODUCTS -->
+<section id="products">
+  <div class="section-header">
+    <div>
+      <div class="section-eyebrow">// THE COLLECTION</div>
+      <div class="section-title">BUILT TO<br>DOMINATE</div>
+    </div>
+    <p class="section-desc">Every helmet engineered at the intersection of aerodynamic science and battlefield aesthetics. Pick your armor.</p>
+  </div>
+
+  <div class="products-grid">
+    <div class="product-card" data-model="phantom">
+      <div class="product-canvas-wrapper">
+        <canvas class="product-canvas" id="pc1"></canvas>
+      </div>
+      <div class="product-info">
+        <span class="product-tag">// Flagship</span>
+        <div class="product-name">PHANTOM X1</div>
+        <div class="product-price">$749</div>
+        <div class="product-buy">→</div>
+      </div>
+    </div>
+    <div class="product-card" data-model="venom">
+      <div class="product-canvas-wrapper">
+        <canvas class="product-canvas" id="pc2"></canvas>
+      </div>
+      <div class="product-info">
+        <span class="product-tag">// Racing</span>
+        <div class="product-name">VENOM GT</div>
+        <div class="product-price">$549</div>
+        <div class="product-buy">→</div>
+      </div>
+    </div>
+    <div class="product-card" data-model="stealth">
+      <div class="product-canvas-wrapper">
+        <canvas class="product-canvas" id="pc3"></canvas>
+      </div>
+      <div class="product-info">
+        <span class="product-tag">// Urban</span>
+        <div class="product-name">STEALTH S7</div>
+        <div class="product-price">$399</div>
+        <div class="product-buy">→</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features">
+  <div id="features-canvas-wrap">
+    <canvas id="features-canvas"></canvas>
+  </div>
+  <div>
+    <div class="section-eyebrow">// ENGINEERING EDGE</div>
+    <div class="section-title" style="margin-bottom:50px">THE TECH<br>INSIDE</div>
+    <div class="features-list">
+      <div class="feature-item">
+        <div class="feature-icon">⬡</div>
+        <div class="feature-text">
+          <h3>HexaCore Carbon Shell</h3>
+          <p>Military-grade carbon fiber weave absorbs 340% more kinetic energy than conventional ABS shells. Ultralight at 1.1kg.</p>
+        </div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon">⚡</div>
+        <div class="feature-text">
+          <h3>Smart Impact Sensor</h3>
+          <p>AI-embedded accelerometer detects crash events in 0.003s, auto-alerts your emergency contact with GPS location.</p>
+        </div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon">◈</div>
+        <div class="feature-text">
+          <h3>AeroStream Ventilation</h3>
+          <p>28 precision-machined channels create negative pressure cooling — keeps you 18°C cooler than competitors at speed.</p>
+        </div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon">◉</div>
+        <div class="feature-text">
+          <h3>ChromaShift Visor</h3>
+          <p>Photochromatic lens transitions in 0.1s across 5 tint levels. Anti-fog, anti-scratch, 99.9% UV-blocked.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section id="testimonials">
+  <div style="padding:0 60px 60px">
+    <div class="section-eyebrow">// RIDERS SPEAK</div>
+    <div class="section-title">THEY TRUST<br>THE ARMOR</div>
+  </div>
+  <div class="testimonials-track" id="testimonials-track">
+    <!-- cards injected by JS -->
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta">
+  <canvas id="cta-canvas"></canvas>
+  <div class="cta-inner">
+    <div class="section-eyebrow">// LIMITED AVAILABILITY</div>
+    <div class="cta-title">RIDE<br>LIKE <span>NOBODY</span><br>CAN STOP YOU</div>
+    <p class="cta-sub">Free shipping worldwide · 30-day returns · lifetime warranty</p>
+    <a href="#products" class="btn-primary" style="font-size:1.4rem;padding:20px 60px">GET YOUR HELMET</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-brand">
+    <a href="#" class="logo"><span>7i</span>HELMET</a>
+    <p>Engineered for those who refuse to slow down. Protection that moves as fast as you do.</p>
+  </div>
+  <div class="footer-col">
+    <h4>Collection</h4>
+    <ul>
+      <li><a href="#">Phantom X1</a></li>
+      <li><a href="#">Venom GT</a></li>
+      <li><a href="#">Stealth S7</a></li>
+      <li><a href="#">Custom Build</a></li>
+    </ul>
+  </div>
+  <div class="footer-col">
+    <h4>Company</h4>
+    <ul>
+      <li><a href="#">About Us</a></li>
+      <li><a href="#">Technology</a></li>
+      <li><a href="#">Careers</a></li>
+      <li><a href="#">Press</a></li>
+    </ul>
+  </div>
+  <div class="footer-col">
+    <h4>Support</h4>
+    <ul>
+      <li><a href="#">Size Guide</a></li>
+      <li><a href="#">Shipping</a></li>
+      <li><a href="#">Warranty</a></li>
+      <li><a href="#">Contact</a></li>
+    </ul>
+  </div>
+</footer>
+<div class="footer-bottom">
+  <p>© 2025 7iHelmet. All Rights Reserved.</p>
+  <p>Engineered With Precision · Built For Speed</p>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// ====================================================
+//  7iHELMET — EXTREME THREE.JS ANIMATIONS
+// ====================================================
+
+// LOADER
+setTimeout(() => {
+  document.getElementById('loader').classList.add('hidden');
+}, 2800);
+
+// CURSOR
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+let mx = 0, my = 0, rx = 0, ry = 0;
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cursor.style.left = mx + 'px';
+  cursor.style.top = my + 'px';
+});
+function animRing() {
+  rx += (mx - rx) * 0.12;
+  ry += (my - ry) *.12;
+  ring.style.left = rx + 'px';
+  ring.style.top = ry + 'px';
+  requestAnimationFrame(animRing);
+}
+animRing();
+
+// ====================================================
+//  HERO BG CANVAS — Particle Storm + DNA Helix + Grid
+// ====================================================
+(function() {
+  const canvas = document.getElementById('hero-canvas');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 1000);
+  camera.position.z = 50;
+
+  // --- GRID FLOOR ---
+  const gridGeo = new THREE.PlaneGeometry(200, 200, 40, 40);
+  const gridMat = new THREE.MeshBasicMaterial({
+    color: 0xff0020,
+    wireframe: true,
+    transparent: true,
+    opacity: 0.07,
+  });
+  const grid = new THREE.Mesh(gridGeo, gridMat);
+  grid.rotation.x = -Math.PI / 2.5;
+  grid.position.y = -30;
+  scene.add(grid);
+
+  // --- FLOATING PARTICLES ---
+  const particleCount = 2000;
+  const pGeo = new THREE.BufferGeometry();
+  const pPos = new Float32Array(particleCount * 3);
+  const pCol = new Float32Array(particleCount * 3);
+  for (let i = 0; i < particleCount; i++) {
+    pPos[i*3] = (Math.random()-0.5)*200;
+    pPos[i*3+1] = (Math.random()-0.5)*150;
+    pPos[i*3+2] = (Math.random()-0.5)*100;
+    const c = Math.random() < 0.3 ? [1,0,0.125] : Math.random() < 0.5 ? [0,0.96,1] : [1,1,1];
+    pCol[i*3] = c[0]; pCol[i*3+1] = c[1]; pCol[i*3+2] = c[2];
+  }
+  pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+  pGeo.setAttribute('color', new THREE.BufferAttribute(pCol, 3));
+  const pMat = new THREE.PointsMaterial({ size: 0.3, vertexColors: true, transparent: true, opacity: 0.8 });
+  const particles = new THREE.Points(pGeo, pMat);
+  scene.add(particles);
+
+  // --- HELIX DNA RINGS ---
+  const helixGroup = new THREE.Group();
+  for (let j = 0; j < 80; j++) {
+    const t = j / 80;
+    const angle = t * Math.PI * 10;
+    const y = t * 120 - 60;
+    const r = 12;
+
+    // Strand A
+    const sA = new THREE.Mesh(
+      new THREE.SphereGeometry(0.4, 8, 8),
+      new THREE.MeshBasicMaterial({ color: 0xff0020 })
+    );
+    sA.position.set(Math.cos(angle)*r, y, Math.sin(angle)*r);
+    helixGroup.add(sA);
+
+    // Strand B
+    const sB = new THREE.Mesh(
+      new THREE.SphereGeometry(0.4, 8, 8),
+      new THREE.MeshBasicMaterial({ color: 0x00f5ff })
+    );
+    sB.position.set(Math.cos(angle + Math.PI)*r, y, Math.sin(angle+Math.PI)*r);
+    helixGroup.add(sB);
+
+    // Connector bar every 5
+    if (j % 5 === 0) {
+      const bGeo = new THREE.CylinderGeometry(0.05, 0.05, r*2, 4);
+      const bMesh = new THREE.Mesh(bGeo, new THREE.MeshBasicMaterial({color:0xffffff, transparent:true, opacity:0.15}));
+      bMesh.position.set(0, y, 0);
+      bMesh.rotation.z = Math.PI / 2;
+      bMesh.rotation.y = angle;
+      helixGroup.add(bMesh);
+    }
+  }
+  helixGroup.position.set(-60, 0, -30);
+  helixGroup.scale.setScalar(0.6);
+  scene.add(helixGroup);
+
+  // --- POLYGON SHARDS ---
+  const shards = [];
+  for (let i = 0; i < 12; i++) {
+    const size = 1 + Math.random() * 4;
+    const geo = new THREE.OctahedronGeometry(size, 0);
+    const mat = new THREE.MeshBasicMaterial({
+      color: Math.random() < 0.5 ? 0xff0020 : 0x00f5ff,
+      wireframe: true,
+      transparent: true,
+      opacity: 0.3 + Math.random() * 0.4
+    });
+    const m = new THREE.Mesh(geo, mat);
+    m.position.set((Math.random()-0.5)*80, (Math.random()-0.5)*60, (Math.random()-0.5)*30 - 20);
+    m.userData = {
+      rx: (Math.random()-0.5)*0.02,
+      ry: (Math.random()-0.5)*0.02,
+      vy: (Math.random()-0.5)*0.05,
+      baseY: m.position.y
+    };
+    scene.add(m);
+    shards.push(m);
+  }
+
+  // --- RING PORTAL ---
+  const portalGroup = new THREE.Group();
+  for (let r = 0; r < 5; r++) {
+    const ring = new THREE.Mesh(
+      new THREE.TorusGeometry(15 + r*4, 0.1 + r*0.05, 8, 80),
+      new THREE.MeshBasicMaterial({ color: r % 2 === 0 ? 0xff0020 : 0x00f5ff, transparent: true, opacity: 0.15 - r*0.02 })
+    );
+    portalGroup.add(ring);
+  }
+  portalGroup.position.set(30, 0, -60);
+  scene.add(portalGroup);
+
+  // --- LIGHTNING LINES ---
+  const lineGroup = new THREE.Group();
+  function makeLightning() {
+    lineGroup.clear();
+    for (let i = 0; i < 6; i++) {
+      const points = [];
+      let x = (Math.random()-0.5)*100, y = 60, z = (Math.random()-0.5)*40-20;
+      for (let s = 0; s < 12; s++) {
+        points.push(new THREE.Vector3(x, y, z));
+        x += (Math.random()-0.5)*10;
+        y -= 10 + Math.random()*5;
+        z += (Math.random()-0.5)*5;
+      }
+      const lGeo = new THREE.BufferGeometry().setFromPoints(points);
+      const lMat = new THREE.LineBasicMaterial({ color: 0xff0020, transparent: true, opacity: 0.4 + Math.random()*0.4 });
+      lineGroup.add(new THREE.Line(lGeo, lMat));
+    }
+  }
+  scene.add(lineGroup);
+  makeLightning();
+  setInterval(makeLightning, 800);
+
+  // Mouse parallax
+  let mouseX = 0, mouseY = 0;
+  window.addEventListener('mousemove', e => {
+    mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+    mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+  });
+
+  window.addEventListener('resize', () => {
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+  });
+
+  let t = 0;
+  function animate() {
+    requestAnimationFrame(animate);
+    t += 0.01;
+
+    // Parallax camera
+    camera.position.x += (mouseX * 8 - camera.position.x) * 0.05;
+    camera.position.y += (-mouseY * 5 - camera.position.y) * 0.05;
+    camera.lookAt(0, 0, 0);
+
+    // Rotate particles
+    particles.rotation.y = t * 0.05;
+    particles.rotation.x = t * 0.02;
+
+    // Helix spin
+    helixGroup.rotation.y = t * 0.3;
+
+    // Portal pulse + spin
+    portalGroup.children.forEach((r, i) => {
+      r.rotation.x = t * (0.2 + i*0.1);
+      r.rotation.y = t * (0.15 + i*0.08);
+      r.material.opacity = 0.08 + Math.sin(t * 2 + i) * 0.06;
+    });
+
+    // Shard float
+    shards.forEach(s => {
+      s.rotation.x += s.userData.rx;
+      s.rotation.y += s.userData.ry;
+      s.position.y = s.userData.baseY + Math.sin(t * 0.5 + s.userData.vy * 100) * 3;
+    });
+
+    // Grid wave
+    grid.rotation.z = Math.sin(t * 0.3) * 0.05;
+
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+
+
+// ====================================================
+//  PRODUCT CARD CANVASES — Animated Helmet Proxies
+// ====================================================
+function createProductCanvas(id, color1, color2, ringColor, speed) {
+  const canvas = document.getElementById(id);
+  if (!canvas) return;
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(window.devicePixelRatio);
+  const w = canvas.parentElement.clientWidth;
+  const h = canvas.parentElement.clientHeight;
+  renderer.setSize(w, h);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(60, w/h, 0.1, 100);
+  camera.position.z = 8;
+
+  // HELMET PROXY — stacked geometry
+  const group = new THREE.Group();
+
+  // Main dome
+  const domeGeo = new THREE.SphereGeometry(2.2, 32, 32, 0, Math.PI * 2, 0, Math.PI * 0.65);
+  const domeMat = new THREE.MeshPhongMaterial({
+    color: color1, shininess: 200, specular: 0xffffff,
+    transparent: true, opacity: 0.95
+  });
+  group.add(new THREE.Mesh(domeGeo, domeMat));
+
+  // Visor
+  const visorGeo = new THREE.SphereGeometry(2.25, 24, 24, Math.PI*0.05, Math.PI*0.9, Math.PI*0.25, Math.PI*0.22);
+  const visorMat = new THREE.MeshPhongMaterial({
+    color: color2, shininess: 400, specular: 0xffffff,
+    transparent: true, opacity: 0.6, side: THREE.DoubleSide
+  });
+  group.add(new THREE.Mesh(visorGeo, visorMat));
+
+  // Chin bar
+  const chinGeo = new THREE.TorusGeometry(1.5, 0.3, 8, 30, Math.PI);
+  const chinMat = new THREE.MeshPhongMaterial({ color: color1, shininess: 150 });
+  const chin = new THREE.Mesh(chinGeo, chinMat);
+  chin.rotation.x = Math.PI/2;
+  chin.position.y = -1.8;
+  group.add(chin);
+
+  // Wireframe overlay
+  const wfGeo = new THREE.SphereGeometry(2.35, 16, 12);
+  const wfMat = new THREE.MeshBasicMaterial({ color: ringColor, wireframe: true, transparent: true, opacity: 0.1 });
+  group.add(new THREE.Mesh(wfGeo, wfMat));
+
+  scene.add(group);
+
+  // ORBIT RINGS
+  const orbitGroup = new THREE.Group();
+  for (let i = 0; i < 3; i++) {
+    const orb = new THREE.Mesh(
+      new THREE.TorusGeometry(3.5 + i*0.5, 0.04, 8, 60),
+      new THREE.MeshBasicMaterial({ color: ringColor, transparent: true, opacity: 0.4 - i*0.1 })
+    );
+    orb.rotation.x = (Math.PI/3) * i;
+    orb.rotation.y = (Math.PI/4) * i;
+    orbitGroup.add(orb);
+  }
+  scene.add(orbitGroup);
+
+  // PARTICLE BURST
+  const bCount = 300;
+  const bGeo = new THREE.BufferGeometry();
+  const bPos = new Float32Array(bCount*3);
+  for (let i = 0; i < bCount; i++) {
+    const phi = Math.acos(2*Math.random()-1), theta = 2*Math.PI*Math.random();
+    const r = 3 + Math.random()*4;
+    bPos[i*3] = r * Math.sin(phi)*Math.cos(theta);
+    bPos[i*3+1] = r * Math.sin(phi)*Math.sin(theta);
+    bPos[i*3+2] = r * Math.cos(phi);
+  }
+  bGeo.setAttribute('position', new THREE.BufferAttribute(bPos, 3));
+  const burstMat = new THREE.PointsMaterial({ color: ringColor, size: 0.06, transparent: true, opacity: 0.7 });
+  scene.add(new THREE.Points(bGeo, burstMat));
+
+  // LIGHTS
+  scene.add(new THREE.AmbientLight(0x111111));
+  const dir = new THREE.DirectionalLight(0xffffff, 1.5);
+  dir.position.set(5, 10, 5);
+  scene.add(dir);
+  const pt = new THREE.PointLight(ringColor, 2, 20);
+  pt.position.set(-3, 2, 5);
+  scene.add(pt);
+
+  // Hover interaction
+  let hover = false;
+  canvas.parentElement.parentElement.addEventListener('mouseenter', () => hover = true);
+  canvas.parentElement.parentElement.addEventListener('mouseleave', () => hover = false);
+
+  let lt = 0;
+  function animate() {
+    requestAnimationFrame(animate);
+    lt += speed * (hover ? 2.5 : 1);
+    group.rotation.y = lt * 0.012;
+    group.rotation.x = Math.sin(lt * 0.008) * 0.15;
+    group.position.y = Math.sin(lt * 0.015) * 0.2;
+
+    orbitGroup.rotation.y = lt * 0.008;
+    orbitGroup.rotation.x = lt * 0.005;
+
+    pt.intensity = 1.5 + Math.sin(lt * 0.05) * 0.5;
+    pt.position.x = Math.cos(lt * 0.02) * 5;
+
+    renderer.render(scene, camera);
+  }
+  animate();
+}
+
+createProductCanvas('pc1', 0x111111, 0x00f5ff, 0xff0020, 0.6);
+createProductCanvas('pc2', 0x1a0000, 0xff3300, 0xffd700, 0.8);
+createProductCanvas('pc3', 0x001133, 0x0066ff, 0x00f5ff, 0.5);
+
+
+// ====================================================
+//  FEATURES CANVAS — Spinning Technical Globe
+// ====================================================
+(function() {
+  const canvas = document.getElementById('features-canvas');
+  if (!canvas) return;
+  const wrap = document.getElementById('features-canvas-wrap');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(window.devicePixelRatio);
+  renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(55, wrap.clientWidth/wrap.clientHeight, 0.1, 100);
+  camera.position.z = 12;
+
+  const masterGroup = new THREE.Group();
+
+  // CORE HELMET shape
+  const helmetGroup = new THREE.Group();
+  const hDome = new THREE.Mesh(
+    new THREE.SphereGeometry(3, 40, 40, 0, Math.PI*2, 0, Math.PI*0.7),
+    new THREE.MeshPhongMaterial({ color: 0x111111, shininess: 300, specular: 0x4444ff })
+  );
+  helmetGroup.add(hDome);
+
+  const hVisor = new THREE.Mesh(
+    new THREE.SphereGeometry(3.1, 32, 32, Math.PI*0.05, Math.PI*0.9, Math.PI*0.27, Math.PI*0.2),
+    new THREE.MeshPhongMaterial({ color: 0x00aaff, transparent: true, opacity: 0.5, shininess: 500, specular: 0xffffff, side: THREE.DoubleSide })
+  );
+  helmetGroup.add(hVisor);
+
+  // Hex pattern overlay
+  for (let i = 0; i < 12; i++) {
+    const angle = (i/12)*Math.PI*2;
+    const hex = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.4, 0.4, 0.05, 6),
+      new THREE.MeshBasicMaterial({ color: 0xff0020, transparent: true, opacity: 0.3, wireframe: true })
+    );
+    hex.position.set(Math.cos(angle)*2.5, Math.sin(angle)*1.5 + 0.5, Math.sqrt(Math.max(0, 9 - Math.cos(angle)*Math.cos(angle)*6.25 - (Math.sin(angle)*1.5+0.5)**2)) * 0.8);
+    hex.rotation.x = Math.PI/2;
+    helmetGroup.add(hex);
+  }
+
+  masterGroup.add(helmetGroup);
+
+  // WIREFRAME SPHERE SHELL
+  const wfShell = new THREE.Mesh(
+    new THREE.SphereGeometry(5, 20, 16),
+    new THREE.MeshBasicMaterial({ color: 0xff0020, wireframe: true, transparent: true, opacity: 0.06 })
+  );
+  masterGroup.add(wfShell);
+
+  // ORBIT DATA RINGS with markers
+  for (let r = 0; r < 4; r++) {
+    const ring = new THREE.Mesh(
+      new THREE.TorusGeometry(4.5 + r*0.5, 0.02, 8, 80),
+      new THREE.MeshBasicMaterial({ color: r%2===0 ? 0xff0020 : 0x00f5ff, transparent: true, opacity: 0.3 })
+    );
+    ring.rotation.x = (Math.PI/4)*r + 0.3;
+    ring.userData.speed = 0.005 + r*0.003;
+    masterGroup.add(ring);
+
+    // Markers on ring
+    for (let m = 0; m < 6; m++) {
+      const marker = new THREE.Mesh(
+        new THREE.SphereGeometry(0.08, 6, 6),
+        new THREE.MeshBasicMaterial({ color: r%2===0 ? 0xff0020 : 0x00f5ff })
+      );
+      const angle = (m/6)*Math.PI*2;
+      const rad = 4.5 + r*0.5;
+      marker.position.set(Math.cos(angle)*rad, 0, Math.sin(angle)*rad);
+      ring.add(marker);
+    }
+  }
+
+  // SCAN LINES PLANE
+  for (let s = 0; s < 8; s++) {
+    const scanLine = new THREE.Mesh(
+      new THREE.PlaneGeometry(10, 0.02),
+      new THREE.MeshBasicMaterial({ color: 0x00f5ff, transparent: true, opacity: 0.25, side: THREE.DoubleSide })
+    );
+    scanLine.position.y = -4 + s;
+    scanLine.userData.sy = -4 + s;
+    masterGroup.add(scanLine);
+  }
+
+  scene.add(masterGroup);
+
+  // Lights
+  scene.add(new THREE.AmbientLight(0x222222));
+  const key = new THREE.DirectionalLight(0xffffff, 2);
+  key.position.set(5, 10, 8);
+  scene.add(key);
+  const fill = new THREE.PointLight(0x0044ff, 3, 30);
+  fill.position.set(-6, 2, 4);
+  scene.add(fill);
+  const rim = new THREE.PointLight(0xff0020, 2, 20);
+  rim.position.set(0, -5, -6);
+  scene.add(rim);
+
+  let t = 0;
+  function animate() {
+    requestAnimationFrame(animate);
+    t += 0.008;
+
+    helmetGroup.rotation.y = t * 0.4;
+    masterGroup.rotation.y = t * 0.1;
+    wfShell.rotation.y = -t * 0.15;
+    wfShell.rotation.x = t * 0.07;
+
+    // Orbit rings spin
+    masterGroup.children.forEach(c => {
+      if (c.userData.speed) { c.rotation.y += c.userData.speed; c.rotation.z += c.userData.speed*0.5; }
+    });
+
+    // Scan line sweep
+    masterGroup.children.forEach(c => {
+      if (c.userData.sy !== undefined) {
+        c.position.y = c.userData.sy + ((t * 2 + c.userData.sy * 0.5) % 8) - 4;
+        c.material.opacity = 0.1 + Math.abs(Math.sin(t + c.userData.sy)) * 0.15;
+      }
+    });
+
+    fill.position.x = Math.cos(t) * 6;
+    fill.position.z = Math.sin(t) * 6;
+
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+
+
+// ====================================================
+//  CTA CANVAS — Exploding Shard Field
+// ====================================================
+(function() {
+  const canvas = document.getElementById('cta-canvas');
+  if (!canvas) return;
+  const section = document.getElementById('cta');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(window.devicePixelRatio);
+  renderer.setSize(section.clientWidth, section.clientHeight);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(80, section.clientWidth/section.clientHeight, 0.1, 500);
+  camera.position.z = 60;
+
+  // TUNNEL RINGS
+  for (let r = 0; r < 30; r++) {
+    const ring = new THREE.Mesh(
+      new THREE.TorusGeometry(10 + r*0.5, 0.15, 6, 60),
+      new THREE.MeshBasicMaterial({ color: r%3===0 ? 0xff0020 : r%3===1 ? 0x00f5ff : 0xff6b00, transparent: true, opacity: 1 - r/30 })
+    );
+    ring.position.z = -r*4;
+    ring.userData.z = -r*4;
+    ring.userData.r = r;
+    scene.add(ring);
+  }
+
+  // SHARDS
+  const shardMeshes = [];
+  for (let i = 0; i < 60; i++) {
+    const geo = new THREE.TetrahedronGeometry(0.3 + Math.random()*0.8, 0);
+    const mat = new THREE.MeshBasicMaterial({
+      color: Math.random()<0.4 ? 0xff0020 : Math.random()<0.5 ? 0x00f5ff : 0xffffff,
+      transparent: true,
+      opacity: 0.3 + Math.random()*0.5,
+      wireframe: Math.random() < 0.5
+    });
+    const m = new THREE.Mesh(geo, mat);
+    m.position.set((Math.random()-0.5)*80, (Math.random()-0.5)*50, (Math.random()-0.5)*100);
+    m.userData = { rx: (Math.random()-0.5)*0.04, ry: (Math.random()-0.5)*0.04 };
+    scene.add(m);
+    shardMeshes.push(m);
+  }
+
+  // HERO PARTICLES
+  const hCount = 3000;
+  const hGeo = new THREE.BufferGeometry();
+  const hPos = new Float32Array(hCount*3);
+  for (let i = 0; i < hCount; i++) {
+    hPos[i*3] = (Math.random()-0.5)*200;
+    hPos[i*3+1] = (Math.random()-0.5)*120;
+    hPos[i*3+2] = (Math.random()-0.5)*200 - 50;
+  }
+  hGeo.setAttribute('position', new THREE.BufferAttribute(hPos, 3));
+  scene.add(new THREE.Points(hGeo, new THREE.PointsMaterial({ color: 0xff0020, size: 0.2, transparent: true, opacity: 0.5 })));
+
+  let t = 0;
+  function animate() {
+    requestAnimationFrame(animate);
+    t += 0.008;
+
+    // Tunnel rush
+    scene.children.forEach(c => {
+      if (c.userData.z !== undefined) {
+        c.position.z = c.userData.z + ((t * 30 + c.userData.r * 4) % 120);
+        if (c.position.z > 60) c.position.z -= 120;
+        c.rotation.z = t * (0.5 + c.userData.r * 0.05);
+        c.material.opacity = (1 - c.userData.r/30) * (0.5 + Math.sin(t*3 + c.userData.r)*0.3);
+      }
+    });
+
+    shardMeshes.forEach(s => {
+      s.rotation.x += s.userData.rx;
+      s.rotation.y += s.userData.ry;
+    });
+
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+
+
+// ====================================================
+//  TESTIMONIALS DATA
+// ====================================================
+const testimonials = [
+  { text: "The Phantom X1 saved my life after a 90mph crash. Not a scratch on me. The smart sensor alerted my wife within seconds.", name: "MARCO R.", role: "Pro Racer" },
+  { text: "I've tried Arai, Shoei, AGV — nothing comes close to 7iHelmet. The weight, the ventilation, the design. It's another level.", name: "SARA K.", role: "Track Day Enthusiast" },
+  { text: "The Venom GT looks insane and feels like nothing on my head. Wore it for 8 hours straight with zero fatigue.", name: "DEREK J.", role: "Long-Distance Rider" },
+  { text: "7iHelmet isn't just a helmet brand — it's a statement. Every time I pull up wearing it, people stop and stare.", name: "PRIYA M.", role: "Urban Commuter" },
+  { text: "The ChromaShift visor is absolutely next-gen. Rode from sunrise to nighttime, it adjusted seamlessly every time.", name: "JAMES T.", role: "Motorcycle Journalist" },
+  { text: "I coach 40+ riders a year. I now recommend 7iHelmet exclusively. The HexaCore shell is genuinely groundbreaking safety tech.", name: "ELENA V.", role: "Riding Instructor" },
+];
+
+const track = document.getElementById('testimonials-track');
+[...testimonials, ...testimonials].forEach(t => {
+  track.innerHTML += `
+    <div class="testimonial-card">
+      <p class="testimonial-text">${t.text}</p>
+      <div class="testimonial-author">
+        <div class="author-avatar">${t.name[0]}</div>
+        <div>
+          <span class="author-name">${t.name}</span>
+          <span class="author-role">${t.role}</span>
+        </div>
+      </div>
+    </div>`;
+});
+
+
+// ====================================================
+//  COUNTER ANIMATION
+// ====================================================
+const counters = document.querySelectorAll('[data-count]');
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (!e.isIntersecting) return;
+    const el = e.target;
+    const target = +el.dataset.count;
+    let cur = 0;
+    const step = target / 80;
+    const suffix = el.textContent.includes('%') ? '%' : el.dataset.count > 100 ? '+' : '';
+    const t = setInterval(() => {
+      cur = Math.min(cur + step, target);
+      el.textContent = Math.floor(cur).toLocaleString() + (cur >= target ? suffix : '');
+      if (cur >= target) clearInterval(t);
+    }, 16);
+    io.unobserve(el);
+  });
+}, { threshold: 0.5 });
+counters.forEach(c => io.observe(c));
+
+// Suffix fix
+document.querySelectorAll('.stat-num').forEach(el => {
+  const n = +el.dataset.count;
+  if (n === 99) el.dataset.suffix = '%';
+  if (n === 50000 || n === 200) el.dataset.suffix = '+';
+});
+</script>
+</body>
+</html>
